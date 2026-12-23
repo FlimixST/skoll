@@ -2,7 +2,7 @@
 
 A tiling Wayland compositor written in Zig on top of wlroots and SceneFX.
 
-> **Very early stage.** `skoll` is experimental and under active development. Configuration syntax, IPC contracts, and internal protocols can change or break without notice.
+> **Very early stage.** `skoll` is experimental and under active development. Expect bugs, rough edges, and breaking changes: configuration syntax, IPC contracts, and internal protocols can change without notice. See [TODO.md](TODO.md) for known issues.
 
 ## Why I built this
 
