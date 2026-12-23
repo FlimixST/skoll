@@ -1,0 +1,133 @@
+diff --git a/src/Tokenizer.zig b/src/Tokenizer.zig
+--- a/src/Tokenizer.zig
++++ b/src/Tokenizer.zig
+@@ -305,13 +305,14 @@ pub fn next(this: *@This()) Token {
+                     if (quotes > 3) continue :state .invalid;
+                     continue :state .quote;
+                 }
+-                result.tag = .invalid;
++                result.tag = if (quotes == 2 and hashes == 0) .string else .invalid;
+             },
+-            '\n' => {
++            '\n', '\r' => {
+                 if (quotes == 3) {
+-                    this.index += 1;
++                    this.index += newlineLength(this.buffer[this.index..]);
+                     if (this.index < this.buffer.len) continue :state .multiline;
++                    continue :state .invalid;
+-                } else if (quotes == 2) {
++                } else if (quotes == 2 and hashes == 0) {
+                     result.tag = .string;
+                 } else {
+                     continue :state .invalid;
+@@ -370,10 +371,11 @@ pub fn next(this: *@This()) Token {
+                 if (this.index < this.buffer.len) continue :state next_state;
+                 continue :state .invalid;
+             },
++            '\n', '\r', 0 => continue :state .invalid,
+             else => {
+                 this.index += 1;
+                 if (this.index < this.buffer.len) continue :state .string;
+-                result.tag = .string;
++                continue :state .invalid;
+             },
+         },
+         .escape_whitespace => switch (this.buffer[this.index]) {
+@@ -434,6 +436,8 @@ pub fn next(this: *@This()) Token {
+                     result.tag = .string;
+                 } else if (this.index != this.buffer.len) {
+                     continue :state .multiline;
++                } else {
++                    continue :state .invalid;
+                 }
+             },
+             '\\' => {
+@@ -467,7 +471,7 @@ pub fn next(this: *@This()) Token {
+                 quotes_end = 0;
+                 this.index += 1;
+                 if (this.index != this.buffer.len) continue :state .multiline;
+-                result.tag = .string;
++                continue :state .invalid;
+             },
+         },
+         .raw_string => switch (this.buffer[this.index]) {
+@@ -486,7 +490,7 @@ pub fn next(this: *@This()) Token {
+                 hashes_end = 0;
+                 this.index += 1;
+                 if (this.index != this.buffer.len) continue :state .raw_string;
+-                result.tag = .raw;
++                continue :state .invalid;
+             },
+             else => {
+                 quotes_end = 0;
+@@ -495,11 +499,11 @@ pub fn next(this: *@This()) Token {
+                 if (this.index != this.buffer.len) {
+                     continue :state .raw_string;
+                 }
+-                result.tag = .raw;
++                continue :state .invalid;
+             },
+         },
+         .comment => switch (this.buffer[this.index]) {
+-            '\n' => result.tag = .comment,
++            '\n', '\r' => result.tag = .comment,
+             else => {
+                 this.index += 1;
+                 if (this.index != this.buffer.len) continue :state .comment;
+@@ -507,6 +511,7 @@ pub fn next(this: *@This()) Token {
+             },
+         },
+         .multiline_comment => switch (this.buffer[this.index]) {
++            0 => continue :state .invalid,
+             '/' => {
+                 this.index += 1;
+                 if (this.buffer[this.index] == '*') mc += 1;
+@@ -643,7 +648,7 @@ fn escapeKind(cp: u21) ?EscapeKind {
+         'u', // \u{} => hex codepoint
+         => .codepoint,
+         '\t',
+-        '\n',
++        '\n', '\r',
+         ' ', // \ => whitespace escape
+         => .whitespace,
+         else => null,
+@@ -698,9 +703,9 @@ fn isNewline(cp: u21) bool {
+ fn newlineLength(str: []const u8) usize {
+     if (str.len < 1) return 0;
+     const codepoint: u21 = codepoint: {
+-        const view = std.unicode.Utf8View.init(str) catch break :codepoint str[0];
+-        var iter = view.iterator();
+-        break :codepoint iter.nextCodepoint() orelse str[0];
++        const len = std.unicode.utf8ByteSequenceLength(str[0]) catch return 0;
++        if (str.len < len) return 0;
++        break :codepoint std.unicode.utf8Decode(str[0..len]) catch return 0;
+     };
+     return switch (codepoint) {
+         '\u{000D}', // CR  : Carriage Return (NOTE: a CRLF sequence is considered a single newline)
+diff --git a/src/string.zig b/src/string.zig
+--- a/src/string.zig
++++ b/src/string.zig
+@@ -255,10 +255,11 @@
+         try std.testing.expectEqual(null, esc_iter.next());
+     }
+     {
+-        const string = "    \\\n" ++ " " ** 25 ++ "\n    ";
++        const spaces: [25]u8 = @splat(' ');
++        const string = "    \\\n" ++ spaces ++ "\n    ";
+         var esc_iter = EscapeIterator{ .string = string };
+         try std.testing.expectEqualStrings("    ", esc_iter.next() orelse return error.Test);
+-        try std.testing.expectEqualStrings("\\\n" ++ " " ** 25 ++ "\n    ", esc_iter.next() orelse return error.Test);
++        try std.testing.expectEqualStrings("\\\n" ++ spaces ++ "\n    ", esc_iter.next() orelse return error.Test);
+         try std.testing.expectEqual(null, esc_iter.next());
+     }
+ }
+@@ -327,7 +328,8 @@
+         try std.testing.expectEqualStrings(expected, input);
+     }
+     {
+-        const input = "    \\\n" ++ " " ** 25 ++ "\n    ";
++        const spaces: [25]u8 = @splat(' ');
++        const input = "    \\\n" ++ spaces ++ "\n    ";
+         const expected = "    ";
+         const output = try unescapeWhitespace(gpa, input);
+         defer gpa.free(output);

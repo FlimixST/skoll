@@ -1,0 +1,9 @@
+// Config for the `ws-fade` scenario, which samples the centre pixel through a workspace switch.
+//
+//   workspace 800 - long enough to catch mid-fade between screenshots
+//   window 0 - no slide moving the window under the sampled pixel
+animations {
+    window-open-close duration-ms=0 close-duration-ms=0
+    window-geometry duration-ms=0
+    workspace-switch duration-ms=800
+}

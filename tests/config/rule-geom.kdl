@@ -1,0 +1,17 @@
+// Config for the `rule-geom` scenario.
+// No gaps, border, rounding, shadow or animation, so the float's edges land on exact pixels.
+general gaps=0
+decorations {
+    border width=0 radius=0
+    shadow enabled=#false
+}
+animations {
+    window-open-close duration-ms=0 close-duration-ms=0
+    window-geometry duration-ms=0
+}
+
+// center is overridden by position; the client asks for 300x220 and must be resized.
+rule floating=#true centered=#true size="400x200" {
+    match-title ".*rule-geom-float.*"
+    location x=100 y=50
+}

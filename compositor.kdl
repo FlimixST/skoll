@@ -1,0 +1,171 @@
+// skoll example configuration (KDL 2).
+//
+// Copy to ~/.config/skoll/compositor.kdl.
+// Changes reload automatically on save; Super+Shift+Ctrl+Q always exits.
+
+// Variables can be defined inline or in a block and referenced as $name.
+// vars term="alacritty" accent="#16b8f3cc"
+// vars {
+//     term "alacritty"
+// }
+
+// gaps: 0..500 px (default 8)
+// workspaces: 1..10 (default 10)
+// focus-follows-pointer: #true | #false (default #true)
+// scale: "auto" or 0.25..10 (default "auto")
+general gaps=8 workspaces=10 focus-follows-pointer=#true scale="auto"
+
+// Colors are "#rrggbbaa" (6-digit "#rrggbb" is opaque).
+// tearing: allow fullscreen clients requesting tearing-control-v1 to tear (default #false).
+// border: width 0..100 (default 2), radius 0..200 (default 10).
+// shadow: enabled (default #true), color (default "#00000055"), blur 0..200 (default 28).
+decorations tearing=#false {
+    border width=2 radius=10 active-color="#16b8f3cc" inactive-color="#44444488"
+    shadow enabled=#true color="#00000055" blur=28
+}
+
+// Durations are in ms (0..5000, 0 disables).
+// Curves are cubic-bezier(p1, p2) with x in 0..1 and y in -10..10.
+// window-open-close: open-scale / close-scale in 0.1..1.0.
+// workspace-switch: style="fade"|"slide", direction="horizontal"|"vertical".
+animations {
+    window-open-close duration-ms=300 close-duration-ms=200 open-scale=0.8 close-scale=0.9 {
+        curve {
+            p1 0.05 0.7
+            p2 0.1 1.0
+        }
+    }
+    window-geometry duration-ms=300 {
+        curve {
+            p1 0.05 0.7
+            p2 0.1 1.0
+        }
+    }
+    workspace-switch duration-ms=250 style="fade" direction="horizontal" {
+        curve {
+            p1 0.05 0.7
+            p2 0.1 1.0
+        }
+    }
+}
+
+// keyboard: XKB layout (comma-separated), options, repeat-delay 0..10000 ms, repeat-rate 1..1000 hz.
+// mouse: libinput accel speed -1..1 (default 0).
+// tablet: map pen to output name (empty = all outputs), transform 0..7 (wl_output_transform).
+input {
+    keyboard layout="us" options="" repeat-delay=250 repeat-rate=15
+    mouse sensitivity=0
+    tablet output="" transform=0
+}
+
+// Empty name falls back to XCURSOR_THEME, then default; size 0 falls back to XCURSOR_SIZE, then 24.
+cursor name="" size=0
+
+// Output configuration per connector (use wlr-randr to list names):
+//   mode       "preferred" | "1920x1080" | "1920x1080@144" | "disable"
+//   position   "auto" | "1920x0"
+//   scale      "auto" | 0.25..10
+//   transform  0..7 (0 normal, 1/3 rotate 90/270, 2 180, 4..7 flipped)
+//   workspaces pin listed workspace numbers (1..10) to this output
+// output "DP-1" {
+//     mode "preferred"
+//     position "auto"
+//     scale "auto"
+//     transform 0
+//     workspaces 1 2 3
+// }
+
+// Commands run once on startup (inline or block form).
+// autostart "waybar" "mako"
+// autostart {
+//     "waybar"
+//     "mako"
+// }
+
+// Environment variables exported to spawned clients before autostart (inline or block form).
+// env QT_QPA_PLATFORMTHEME="qt6ct"
+// env {
+//     QT_QPA_PLATFORMTHEME "qt6ct"
+// }
+
+// Modifiers: Super, Shift, Ctrl, Alt joined with '-'. Bare keys or a single modifier also work.
+// Flags: repeat=#true (re-fires while held), tap=#true (fires on clean release).
+// Actions:
+//   close-focused-window, quit, reload-config, focus-next-window,
+//   fullscreen-focused-window, float-focused-window, pin,
+//   focus-workspace <1..10>, send-to-workspace <1..10>,
+//   run-command "<cmd>"
+keybinds {
+    "Super-Return" action="run-command" "foot"
+    "Super-q" "close-focused-window"
+    "Super-Shift-q" "quit"
+    "Super-Shift-r" "reload-config"
+    "Super-Tab" "focus-next-window"
+    "Super-f" "fullscreen-focused-window"
+    "Super-v" "float-focused-window"
+    "Super-p" "pin"
+
+    "Super-1" action="focus-workspace" 1
+    "Super-2" action="focus-workspace" 2
+    "Super-3" action="focus-workspace" 3
+    "Super-4" action="focus-workspace" 4
+    "Super-5" action="focus-workspace" 5
+    "Super-6" action="focus-workspace" 6
+    "Super-7" action="focus-workspace" 7
+    "Super-8" action="focus-workspace" 8
+    "Super-9" action="focus-workspace" 9
+    "Super-0" action="focus-workspace" 10
+    "Super-Shift-1" action="send-to-workspace" 1
+    "Super-Shift-2" action="send-to-workspace" 2
+    "Super-Shift-3" action="send-to-workspace" 3
+    "Super-Shift-4" action="send-to-workspace" 4
+    "Super-Shift-5" action="send-to-workspace" 5
+    "Super-Shift-6" action="send-to-workspace" 6
+    "Super-Shift-7" action="send-to-workspace" 7
+    "Super-Shift-8" action="send-to-workspace" 8
+    "Super-Shift-9" action="send-to-workspace" 9
+    "Super-Shift-0" action="send-to-workspace" 10
+
+    "XF86AudioRaiseVolume" action="run-command" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+" repeat=#true
+    "XF86AudioLowerVolume" action="run-command" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-" repeat=#true
+    "XF86AudioMute" action="run-command" "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+}
+
+// Triggers: Left, Right, Middle, Back, Forward, WheelUp, WheelDown, WheelLeft, WheelRight.
+// Actions: swap-tile, resize-tile, focus-next-window, focus-previous-window,
+//          focus-next-workspace, focus-previous-workspace.
+mousebinds {
+    "Super-Left" "swap-tile"
+    "Super-Right" "resize-tile"
+    "Super-WheelUp" "focus-next-workspace"
+    "Super-WheelDown" "focus-previous-workspace"
+}
+
+// Binds kept active while a focused app holds a keyboard-shortcuts inhibitor.
+// Per-app overrides match app_id / WM_CLASS:
+//   confine-cursor=#true  keep pointer inside the app window
+//   extra-keep-binds      added on top of global keep-binds
+//   only-keep-binds       replaces global keep-binds for this app
+exclusive-input {
+    keep-binds "Super-1" "Super-2" "Super-3" "Super-4" "Super-5" "Super-6" "Super-7" "Super-8" "Super-9" "Super-0"
+    // app "org.virt-manager" { extra-keep-binds "Super-f" }
+    // app "osu!" confine-cursor=#true { }
+}
+
+// Window rules are evaluated on map; all matching rules stack.
+// Matchers (regex, multiple args OR'd): match-app-id, match-title, match-tag.
+// Actions: floating, centered, skip-focus, size="WxH" (floating only), location x= y=.
+rule floating=#true centered=#true {
+    match-app-id "^xdg-desktop-portal-gtk$"
+}
+
+// Per-process Vulkan VRAM limits enforced by libskoll_vram_layer.so.
+// Match is a case-insensitive substring of /proc/self/cmdline (native or Wine/Proton .exe).
+// First match wins. Set either max="6G" (hard cap) or reserve="2G" (keep 2G free).
+// Policy when cap is hit: "oom" (default, return out-of-device-memory) or
+// "spill" (redirect eligible allocations to system RAM first).
+// Set DISABLE_SKOLL_VRAM_LAYER=1 per-app to bypass.
+// vram-limits {
+//     app "Palworld" reserve="2G" policy="spill"
+//     app "Cyberpunk" max="6G" policy="oom"
+// }

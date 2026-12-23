@@ -1,0 +1,46 @@
+.{
+    .name = .skoll,
+    .version = "0.0.0",
+    .fingerprint = 0x5ab098c5f4234e33,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "compositor.kdl",
+        "deps",
+        "protocols",
+        "src",
+        "README.md",
+        "LICENSE",
+    },
+    .dependencies = .{
+        .translate_c = .{
+            .url = "git+https://codeberg.org/ziglang/translate-c#38d8339d9050eafe5dcf85b4fc9368576ca967e1",
+            .hash = "translate_c-0.0.0-Q_BUWoROBwAyokT5SJSw4YIrwdLd1w53i-pEYwBDqXZt",
+        },
+        .wlroots = .{
+            .url = "git+https://codeberg.org/ifreund/zig-wlroots#40c94430546b8e6e85d11606a81ad7e1ad3f9303",
+            .hash = "wlroots-0.20.3-jmOlcsh0BACce9rpfvzUI4V3AalGg9GE0QQkvRFoHo1c",
+        },
+        .wayland = .{
+            .url = "git+https://codeberg.org/ifreund/zig-wayland#fc7672f661874aa2015fc19a87ebabce787cf1c7",
+            .hash = "wayland-0.7.0-lQa1kuP8AQD5dW7_o-VKLVD_QbqXe7Zob78r2su7Pyex",
+        },
+        .pixman = .{
+            .url = "git+https://codeberg.org/ifreund/zig-pixman#3500c5584aa9a6d2d208110969ad9e3616b1e67c",
+            .hash = "pixman-0.4.0-LClMn_eWAAAa2zACATDpPwjuI5fWlO5cBp_F_M33hnNZ",
+        },
+        .xkbcommon = .{
+            .url = "git+https://codeberg.org/ifreund/zig-xkbcommon#c7fb1ec527cf428cb023661f4608b6fe7fe7392c",
+            .hash = "xkbcommon-0.5.0-VDqIe8y3AgDU-cGL02xZplwABH3WbpTimrrgbgTgD_3g",
+        },
+        .wlroots_src = .{
+            .url = "git+https://gitlab.freedesktop.org/wlroots/wlroots.git#d783533489e1f75d6886c2ab5c5960090ef268f8",
+            .hash = "N-V-__8AAIb7NQDoTjgQP_dbe0tUZNqyt49v-lXOO1x49BiN",
+        },
+        .scenefx_src = .{
+            .url = "git+https://github.com/wlrfx/scenefx.git#37ccd723bef49e6891156ffafce8f549f01446cc",
+            .hash = "N-V-__8AAIg9BwBWD-06DNw8kZ2USnKJfXg69Ralj9iQW0KV",
+        },
+    },
+}

@@ -1,0 +1,17 @@
+// Config for the `pixels` scenario, which asserts against a screenshot rather than protocol
+// traffic. Everything that would move a window or soften an edge is pinned so the expected
+// coordinates are exact:
+//
+//   gaps/border 0 - the tiled window is the whole output, so its pixels are the output's
+//   animation 0 - a window still sliding into place would be captured mid-flight
+//   shadow off - no soft falloff bleeding into the pixels being sampled
+//   rounding 24 - the point of the corner assertions
+general gaps=0
+decorations {
+    border width=0 radius=24
+    shadow enabled=#false
+}
+animations {
+    window-open-close duration-ms=0 close-duration-ms=0
+    window-geometry duration-ms=0
+}

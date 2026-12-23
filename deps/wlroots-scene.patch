@@ -1,0 +1,211 @@
+diff --git a/include/meson.build b/include/meson.build
+--- a/include/meson.build
++++ b/include/meson.build
+@@ -1,6 +1,6 @@
+ subdir('wlr')
+ 
+-exclude_files = ['meson.build', 'config.h.in', 'version.h.in']
++exclude_files = ['meson.build', 'config.h.in', 'version.h.in', 'types/wlr_scene.h']
+ if not features.get('drm-backend')
+ 	exclude_files += 'backend/drm.h'
+ 	exclude_files += 'types/wlr_drm_lease_v1.h'
+diff --git a/types/meson.build b/types/meson.build
+--- a/types/meson.build
++++ b/types/meson.build
+@@ -15,7 +15,6 @@ wlr_files += files(
+ 	'scene/drag_icon.c',
+ 	'scene/subsurface_tree.c',
+ 	'scene/surface.c',
+-	'scene/wlr_scene.c',
+ 	'scene/output_layout.c',
+ 	'scene/xdg_shell.c',
+ 	'scene/layer_shell_v1.c',
+diff --git a/include/types/wlr_scene.h b/include/types/wlr_scene.h
+--- a/include/types/wlr_scene.h
++++ b/include/types/wlr_scene.h
+@@ -1,7 +1,7 @@
+ #ifndef TYPES_WLR_SCENE_H
+ #define TYPES_WLR_SCENE_H
+ 
+-#include <wlr/types/wlr_scene.h>
++#include <scenefx/types/wlr_scene.h>
+ 
+ struct wlr_scene *scene_node_get_root(struct wlr_scene_node *node);
+ 
+diff --git a/types/scene/drag_icon.c b/types/scene/drag_icon.c
+--- a/types/scene/drag_icon.c
++++ b/types/scene/drag_icon.c
+@@ -1,6 +1,6 @@
+ #include <stdlib.h>
+ #include "wlr/types/wlr_compositor.h"
+-#include <wlr/types/wlr_scene.h>
++#include <scenefx/types/wlr_scene.h>
+ #include <wlr/types/wlr_data_device.h>
+ 
+ struct wlr_scene_drag_icon {
+diff --git a/types/scene/layer_shell_v1.c b/types/scene/layer_shell_v1.c
+--- a/types/scene/layer_shell_v1.c
++++ b/types/scene/layer_shell_v1.c
+@@ -1,5 +1,5 @@
+ #include <stdlib.h>
+-#include <wlr/types/wlr_scene.h>
++#include <scenefx/types/wlr_scene.h>
+ #include <wlr/types/wlr_layer_shell_v1.h>
+ #include <wlr/util/edges.h>
+ 
+diff --git a/types/scene/output_layout.c b/types/scene/output_layout.c
+--- a/types/scene/output_layout.c
++++ b/types/scene/output_layout.c
+@@ -1,7 +1,7 @@
+ #include <assert.h>
+ #include <stdlib.h>
+ #include <wlr/types/wlr_output_layout.h>
+-#include <wlr/types/wlr_scene.h>
++#include <scenefx/types/wlr_scene.h>
+ 
+ struct wlr_scene_output_layout {
+ 	struct wlr_output_layout *layout;
+diff --git a/types/scene/subsurface_tree.c b/types/scene/subsurface_tree.c
+--- a/types/scene/subsurface_tree.c
++++ b/types/scene/subsurface_tree.c
+@@ -1,7 +1,7 @@
+ #include <assert.h>
+ #include <stdlib.h>
+ #include <wlr/types/wlr_compositor.h>
+-#include <wlr/types/wlr_scene.h>
++#include <scenefx/types/wlr_scene.h>
+ #include <wlr/types/wlr_subcompositor.h>
+ #include <wlr/util/addon.h>
+ #include "types/wlr_scene.h"
+@@ -210,6 +210,9 @@ static bool subsurface_tree_create_subsurface(
+ 	}
+ 
+ 	child->parent = parent;
++	if (!wlr_box_empty(&parent->clip)) {
++		subsurface_tree_reconfigure_clip(child);
++	}
+ 
+ 	wlr_addon_init(&child->surface_addon, &subsurface->surface->addons,
+ 		parent, &subsurface_tree_surface_addon_impl);
+diff --git a/types/scene/surface.c b/types/scene/surface.c
+--- a/types/scene/surface.c
++++ b/types/scene/surface.c
+@@ -4,7 +4,7 @@
+ #include <wlr/types/wlr_color_management_v1.h>
+ #include <wlr/types/wlr_color_representation_v1.h>
+ #include <wlr/types/wlr_compositor.h>
+-#include <wlr/types/wlr_scene.h>
++#include <scenefx/types/wlr_scene.h>
+ #include <wlr/types/wlr_fractional_scale_v1.h>
+ #include <wlr/types/wlr_linux_drm_syncobj_v1.h>
+ #include <wlr/types/wlr_output.h>
+diff --git a/types/scene/xdg_shell.c b/types/scene/xdg_shell.c
+--- a/types/scene/xdg_shell.c
++++ b/types/scene/xdg_shell.c
+@@ -1,5 +1,5 @@
+ #include <stdlib.h>
+-#include <wlr/types/wlr_scene.h>
++#include <scenefx/types/wlr_scene.h>
+ #include <wlr/types/wlr_xdg_shell.h>
+ 
+ struct wlr_scene_xdg_surface {
+diff --git a/types/ext_image_capture_source_v1/scene.c b/types/ext_image_capture_source_v1/scene.c
+--- a/types/ext_image_capture_source_v1/scene.c
++++ b/types/ext_image_capture_source_v1/scene.c
+@@ -20,6 +20,7 @@ struct scene_node_source {
+ 	struct wlr_scene_output *scene_output;
+ 
+ 	size_t num_started;
++	bool force_render;
+ 
+ 	struct wl_listener node_destroy;
+ 	struct wl_listener scene_output_destroy;
+@@ -36,6 +37,9 @@ static size_t last_output_num = 0;
+ 
+ static void _get_scene_node_extents(struct wlr_scene_node *node, int lx, int ly,
+ 		int *x_min, int *y_min, int *x_max, int *y_max) {
++	if (!node->enabled) {
++		return;
++	}
+ 	switch (node->type) {
+ 	case WLR_SCENE_NODE_TREE:;
+ 		struct wlr_scene_tree *scene_tree = wlr_scene_tree_from_node(node);
+@@ -46,8 +50,17 @@ static void _get_scene_node_extents(struct wlr_scene_node *node, int lx, int ly,
+ 		break;
+ 	case WLR_SCENE_NODE_RECT:
+ 	case WLR_SCENE_NODE_BUFFER:;
++		if (node->type == WLR_SCENE_NODE_BUFFER) {
++			struct wlr_scene_buffer *scene_buffer = wlr_scene_buffer_from_node(node);
++			if (scene_buffer->buffer == NULL && scene_buffer->texture == NULL) {
++				break;
++			}
++		}
+ 		struct wlr_box node_box = { .x = lx, .y = ly };
+ 		scene_node_get_size(node, &node_box.width, &node_box.height);
++		if (node_box.width <= 0 || node_box.height <= 0) {
++			break;
++		}
+ 
+ 		if (node_box.x < *x_min) {
+ 			*x_min = node_box.x;
+@@ -62,6 +75,10 @@ static void _get_scene_node_extents(struct wlr_scene_node *node, int lx, int ly,
+ 			*y_max = node_box.y + node_box.height;
+ 		}
+ 		break;
++	case WLR_SCENE_NODE_SHADOW:
++	case WLR_SCENE_NODE_OPTIMIZED_BLUR:
++	case WLR_SCENE_NODE_BLUR:
++		break;
+ 	}
+ }
+ 
+@@ -74,6 +91,10 @@ static void get_scene_node_extents(struct wlr_scene_node *node, struct wlr_box *b
+ 	*box = (struct wlr_box){ .x = INT_MAX, .y = INT_MAX };
+ 	int x_max = INT_MIN, y_max = INT_MIN;
+ 	_get_scene_node_extents(node, lx, ly, &box->x, &box->y, &x_max, &y_max);
++	if (x_max == INT_MIN) {
++		*box = (struct wlr_box){0};
++		return;
++	}
+ 	box->width = x_max - box->x;
+ 	box->height = y_max - box->y;
+ }
+@@ -124,6 +145,8 @@ static void source_stop(struct wlr_ext_image_capture_source_v1 *base) {
+ 		return;
+ 	}
+ 
++	source->force_render = false;
++
+ 	struct wlr_output_state state;
+ 	wlr_output_state_init(&state);
+ 	wlr_output_state_set_enabled(&state, false);
+@@ -136,8 +159,9 @@ static void source_request_frame(struct wlr_ext_image_capture_source_v1 *base,
+ 	struct scene_node_source *source = wl_container_of(base, source, base);
++	if (schedule_frame) {
++		source->force_render = true;
++		wlr_output_schedule_frame(&source->output);
++	}
+ 	if (source->output.frame_pending) {
+ 		wlr_output_send_frame(&source->output);
+ 	}
+-	if (schedule_frame) {
+-		wlr_output_update_needs_frame(&source->output);
+-	}
+ }
+@@ -283,12 +307,13 @@ static void source_handle_output_frame(struct wl_listener *listener, void *data)
+ 		return;
+ 	}
+ 
+-	if (!wlr_scene_output_needs_frame(source->scene_output)) {
++	if (!source->force_render && !wlr_scene_output_needs_frame(source->scene_output)) {
+ 		return;
+ 	}
+ 
+-	// We can only emit frames with damage
+-	if (!pixman_region32_empty(&source->scene_output->pending_commit_damage)) {
++	// Emit a frame on scene damage or when a session explicitly requested one.
++	if (source->force_render || !pixman_region32_empty(&source->scene_output->pending_commit_damage)) {
++		source->force_render = false;
+ 		source_render(source);
+ 	}
+ 

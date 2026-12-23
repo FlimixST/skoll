@@ -1,0 +1,7 @@
+// Config for the `empty-drag` scenario. The interactive tile drag is a
+// mousebind now, so the scenario has to opt in; Super+Left starts a swap/tile
+// drag and Super+Right resizes.
+mousebinds {
+    "Super-Left" "swap-tile"
+    "Super-Right" "resize-tile"
+}

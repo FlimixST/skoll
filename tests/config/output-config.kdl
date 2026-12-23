@@ -1,0 +1,6 @@
+decorations {
+    border width=0
+}
+rule floating=#true skip-focus=#true size="350x210" {
+    match-title "output-config deferred window"
+}

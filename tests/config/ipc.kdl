@@ -1,0 +1,5 @@
+// Config for the `ipc` scenario. One layout, so the snapshot's `keyboard.layouts` should
+// carry the short code `us` rather than the keymap's long name.
+input {
+    keyboard layout="us"
+}

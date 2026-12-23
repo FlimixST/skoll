@@ -1,0 +1,7 @@
+// Config for the `toplevel-drag` scenario. The drag starts immediately after the windows are
+// mapped, so a popin still running would scale the parent away from the cursor and leave the
+// drop target under nothing.
+animations {
+    window-open-close duration-ms=0 close-duration-ms=0
+    window-geometry duration-ms=0
+}
