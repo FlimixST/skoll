@@ -209,3 +209,64 @@ diff --git a/types/ext_image_capture_source_v1/scene.c b/types/ext_image_capture
  		source_render(source);
  	}
  
+diff --git a/types/wlr_ext_image_copy_capture_v1.c b/types/wlr_ext_image_copy_capture_v1.c
+--- a/types/wlr_ext_image_copy_capture_v1.c
++++ b/types/wlr_ext_image_copy_capture_v1.c
+@@ -1,10 +1,13 @@
+ #include <assert.h>
+ #include <pixman.h>
++#include <poll.h>
+ #include <stdlib.h>
++#include <unistd.h>
+ #include <wlr/interfaces/wlr_ext_image_capture_source_v1.h>
+ #include <wlr/types/wlr_buffer.h>
+ #include <wlr/types/wlr_ext_image_copy_capture_v1.h>
+ #include <wlr/types/wlr_seat.h>
++#include <wlr/render/drm_syncobj.h>
+ #include <wlr/render/wlr_renderer.h>
+ #include "ext-image-copy-capture-v1-protocol.h"
+ #include "render/pixel_format.h"
+@@ -113,8 +116,21 @@
+ 		return false;
+ 	}
+ 
++	struct wlr_drm_syncobj_timeline *timeline = NULL;
++	struct wlr_buffer_pass_options pass_opts = {0};
++	if (renderer->features.timeline) {
++		int drm_fd = wlr_renderer_get_drm_fd(renderer);
++		if (drm_fd >= 0) {
++			timeline = wlr_drm_syncobj_timeline_create(drm_fd);
++			if (timeline != NULL) {
++				pass_opts.signal_timeline = timeline;
++				pass_opts.signal_point = 1;
++			}
++		}
++	}
++
+ 	bool ok = false;
+-	struct wlr_render_pass *pass = wlr_renderer_begin_buffer_pass(renderer, dst, NULL);
++	struct wlr_render_pass *pass = wlr_renderer_begin_buffer_pass(renderer, dst, &pass_opts);
+ 	if (!pass) {
+ 		goto out;
+ 	}
+@@ -126,8 +142,20 @@
+ 	});
+ 
+ 	ok = wlr_render_pass_submit(pass);
++	if (ok && timeline != NULL) {
++		// Wait for the GPU copy to finish before frame.ready; NVIDIA lacks implicit sync.
++		int sync_fd = wlr_drm_syncobj_timeline_export_sync_file(timeline, 1);
++		if (sync_fd >= 0) {
++			struct pollfd pfd = { .fd = sync_fd, .events = POLLIN };
++			(void)poll(&pfd, 1, 100);
++			close(sync_fd);
++		}
++	}
+ 
+ out:
++	if (timeline != NULL) {
++		wlr_drm_syncobj_timeline_unref(timeline);
++	}
+ 	wlr_texture_destroy(texture);
+ 	return ok;
+ }
