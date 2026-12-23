@@ -8,7 +8,7 @@ A tiling Wayland compositor written in Zig on top of wlroots and SceneFX.
 
 I started trying to move off Hyprland back in July after getting tired of random crashes, high RAM/VRAM overhead, and a mountain of features I never used while still having to hack around missing pieces. Along the way I tried a bunch of alternatives: Niri, fht, writing a compositor from scratch, rewriting Umbriel for my own setup, and building a custom WM on top of River. Nothing quite clicked until I ran into [zackb/fenriz](https://github.com/zackb/fenriz), which turned out to be the exact base I needed.
 
-I took `fenriz` as a starting point and rewrote it in Zig, pulling in ideas from Hyprland and Umbriel, and then built out the pieces I actually missed in daily use: exclusive input for games, proper mouse bindings, per-process Vulkan VRAM limits, KDL 2 config with hot reload, SceneFX effects/animations, and a JSON IPC paired directly with my own desktop shell (`hati`).
+I took `fenriz` as a starting point and rewrote it in Zig, pulling in ideas from Hyprland and Umbriel, and then built out the pieces I actually missed in daily use: exclusive input for games, proper mouse bindings, per-process Vulkan VRAM limits, KDL 2 config with hot reload, SceneFX effects/animations, and a JSON IPC paired directly with my own desktop shell ([`hati`](https://github.com/FlimixST/hati)).
 
 ### Why Zig, wlroots, and SceneFX
 
