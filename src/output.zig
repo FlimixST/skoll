@@ -475,7 +475,11 @@ pub const Output = struct {
         var iterator = server.views.valueIterator();
         while (iterator.next()) |entry| {
             const view = entry.*;
-            if (view.capture_frame_until <= now_ns) continue;
+            const active_capture = if (view.capture_source) |source|
+                !source.resources.empty()
+            else
+                false;
+            if (!active_capture and view.capture_frame_until <= now_ns) continue;
             const surface = view.surface orelse continue;
             if (!surface.mapped) continue;
             surface.forEachSurface(*std.c.timespec, sendSurfaceFrameDone, now);
